@@ -1,0 +1,587 @@
+New Orleans category labels at locations with recorded price ranges
+
+Distinct category labels: 578
+Cohort: New Orleans, LA businesses with a recorded RestaurantsPriceRange2 value, regardless of business type.
+Each location is counted once per category; categories overlap.
+Counts use Yelp city labels, before an official spatial boundary join.
+
+ALPHABETICAL LIST
+
+acai bowls — 3 locations
+accessories — 141 locations
+acne treatment — 1 locations
+active life — 42 locations
+acupuncture — 1 locations
+adult — 11 locations
+adult entertainment — 24 locations
+african — 4 locations
+american (new) — 293 locations
+american (traditional) — 271 locations
+antiques — 48 locations
+apartments — 4 locations
+appliances — 10 locations
+appliances & repair — 2 locations
+aquariums — 1 locations
+arabic — 1 locations
+arcades — 7 locations
+argentine — 1 locations
+art classes — 7 locations
+art galleries — 112 locations
+art museums — 3 locations
+art schools — 6 locations
+art supplies — 10 locations
+arts & crafts — 89 locations
+arts & entertainment — 315 locations
+asian fusion — 49 locations
+astrologers — 1 locations
+auction houses — 3 locations
+auto glass services — 1 locations
+auto parts & supplies — 2 locations
+auto repair — 2 locations
+automotive — 22 locations
+baby gear & furniture — 5 locations
+bagels — 27 locations
+bakeries — 108 locations
+bar crawl — 2 locations
+barbeque — 52 locations
+barbers — 46 locations
+barre classes — 2 locations
+bars — 723 locations
+bartenders — 2 locations
+basque — 3 locations
+battery stores — 1 locations
+beauty & spas — 365 locations
+bed & breakfast — 49 locations
+beer — 118 locations
+beer bar — 21 locations
+beer gardens — 9 locations
+beer tours — 1 locations
+bespoke clothing — 1 locations
+beverage store — 1 locations
+bike rentals — 10 locations
+bike repair/maintenance — 9 locations
+bike tours — 3 locations
+bikes — 19 locations
+blow dry/out services — 20 locations
+boat charters — 1 locations
+body contouring — 1 locations
+books — 52 locations
+bookstores — 31 locations
+botanical gardens — 1 locations
+bowling — 4 locations
+brasseries — 8 locations
+brazilian — 5 locations
+breakfast & brunch — 324 locations
+breweries — 20 locations
+brewing supplies — 2 locations
+brewpubs — 3 locations
+bridal — 17 locations
+bubble tea — 6 locations
+buffets — 7 locations
+building supplies — 9 locations
+burgers — 185 locations
+burmese — 1 locations
+bus tours — 1 locations
+business consulting — 1 locations
+butcher — 10 locations
+cabaret — 5 locations
+cabinetry — 3 locations
+cafes — 153 locations
+cafeteria — 4 locations
+cajun/creole — 357 locations
+candle stores — 3 locations
+candy stores — 29 locations
+cardio classes — 1 locations
+cards & stationery — 12 locations
+caribbean — 26 locations
+carpenters — 1 locations
+carpet cleaning — 2 locations
+casinos — 3 locations
+caterers — 67 locations
+champagne bars — 7 locations
+check cashing/pay-day loans — 1 locations
+cheese shops — 9 locations
+cheesesteaks — 4 locations
+chicken shop — 19 locations
+chicken wings — 95 locations
+children's clothing — 21 locations
+children's museums — 1 locations
+chinese — 62 locations
+chiropractors — 1 locations
+chocolatiers & shops — 14 locations
+cideries — 1 locations
+cigar bars — 4 locations
+cinema — 2 locations
+clock repair — 1 locations
+clothing rental — 2 locations
+cocktail bars — 173 locations
+coffee & tea — 272 locations
+coffee roasteries — 7 locations
+colombian — 1 locations
+colonics — 1 locations
+comedy clubs — 6 locations
+comfort food — 35 locations
+comic books — 3 locations
+community centers — 1 locations
+community service/non-profit — 7 locations
+computers — 4 locations
+concept shops — 1 locations
+contractors — 1 locations
+convenience stores — 89 locations
+cooking classes — 4 locations
+cooking schools — 4 locations
+cosmetic surgeons — 2 locations
+cosmetics & beauty supply — 52 locations
+costumes — 16 locations
+counseling & mental health — 1 locations
+countertop installation — 2 locations
+country clubs — 1 locations
+couriers & delivery services — 3 locations
+creperies — 10 locations
+csa — 1 locations
+cuban — 10 locations
+cultural center — 2 locations
+cupcakes — 11 locations
+custom cakes — 8 locations
+customized merchandise — 3 locations
+cycling classes — 1 locations
+dance clubs — 32 locations
+dance schools — 1 locations
+dance studios — 2 locations
+dance wear — 1 locations
+data recovery — 1 locations
+day spas — 70 locations
+delicatessen — 2 locations
+delis — 59 locations
+department stores — 25 locations
+dermatologists — 3 locations
+desserts — 109 locations
+dim sum — 3 locations
+diners — 46 locations
+discount store — 25 locations
+distilleries — 6 locations
+dive bars — 89 locations
+diy auto shop — 1 locations
+djs — 1 locations
+do-it-yourself food — 9 locations
+doctors — 7 locations
+donation center — 1 locations
+donuts — 36 locations
+door sales/installation — 1 locations
+drive-thru bars — 5 locations
+drugstores — 46 locations
+dry cleaning — 10 locations
+dry cleaning & laundry — 41 locations
+eatertainment — 2 locations
+education — 19 locations
+egyptian — 1 locations
+electricians — 2 locations
+electronics — 13 locations
+electronics repair — 3 locations
+embroidery & crochet — 2 locations
+empanadas — 2 locations
+estate liquidation — 2 locations
+ethiopian — 3 locations
+ethnic food — 18 locations
+ethnic grocery — 2 locations
+event planning & services — 452 locations
+eyebrow services — 15 locations
+eyelash service — 24 locations
+eyewear & opticians — 13 locations
+fabric stores — 9 locations
+falafel — 3 locations
+farmers market — 15 locations
+fashion — 279 locations
+fast food — 135 locations
+festivals — 15 locations
+filipino — 6 locations
+financial services — 2 locations
+fish & chips — 7 locations
+fishing — 1 locations
+fitness & instruction — 15 locations
+flea markets — 5 locations
+float spa — 1 locations
+flooring — 1 locations
+floral designers — 3 locations
+florists — 16 locations
+flowers & gifts — 70 locations
+fondue — 2 locations
+food — 1,092 locations
+food court — 13 locations
+food delivery services — 32 locations
+food stands — 19 locations
+food tours — 3 locations
+food trucks — 54 locations
+formal wear — 6 locations
+framing — 10 locations
+french — 74 locations
+fruits & veggies — 11 locations
+funeral services & cemeteries — 1 locations
+fur clothing — 1 locations
+furniture repair — 1 locations
+furniture stores — 35 locations
+gardeners — 2 locations
+gas stations — 15 locations
+gastropubs — 30 locations
+gay bars — 22 locations
+gelato — 6 locations
+gemstones & minerals — 1 locations
+german — 3 locations
+gift shops — 45 locations
+glass & mirrors — 1 locations
+glass blowing — 1 locations
+gluten-free — 26 locations
+gold buyers — 2 locations
+golf — 2 locations
+golf equipment — 1 locations
+golf lessons — 1 locations
+graphic design — 3 locations
+greek — 11 locations
+grocery — 116 locations
+guest houses — 13 locations
+guitar stores — 2 locations
+guns & ammo — 1 locations
+gunsmith — 1 locations
+gyms — 5 locations
+hair extensions — 13 locations
+hair loss centers — 1 locations
+hair removal — 86 locations
+hair salons — 135 locations
+hair stylists — 43 locations
+haitian — 1 locations
+halal — 6 locations
+hardware stores — 18 locations
+hats — 7 locations
+haunted houses — 1 locations
+hawaiian — 7 locations
+head shops — 5 locations
+health & medical — 69 locations
+health markets — 25 locations
+health retreats — 1 locations
+heating & air conditioning/hvac — 2 locations
+henna artists — 1 locations
+herbal shops — 2 locations
+herbs & spices — 10 locations
+high fidelity audio equipment — 1 locations
+historical tours — 7 locations
+hobby shops — 19 locations
+holiday decorations — 2 locations
+home & garden — 132 locations
+home automation — 1 locations
+home cleaning — 1 locations
+home decor — 61 locations
+home health care — 1 locations
+home inspectors — 1 locations
+home network installation — 1 locations
+home organization — 1 locations
+home services — 52 locations
+home theatre installation — 1 locations
+honduran — 2 locations
+hookah bars — 7 locations
+horse racing — 1 locations
+hospitals — 1 locations
+hostels — 3 locations
+hot dogs — 22 locations
+hot tub & pool — 1 locations
+hotel bar — 1 locations
+hotels — 264 locations
+hotels & travel — 301 locations
+hydrotherapy — 1 locations
+ice cream & frozen yogurt — 80 locations
+imported food — 4 locations
+indian — 12 locations
+indoor playcentre — 1 locations
+interior design — 10 locations
+international grocery — 3 locations
+internet cafes — 8 locations
+internet service providers — 3 locations
+irish — 5 locations
+irish pub — 9 locations
+it services & computer repair — 9 locations
+italian — 112 locations
+japanese — 49 locations
+japanese curry — 1 locations
+jazz & blues — 53 locations
+jewelry — 90 locations
+jewelry repair — 4 locations
+juice bars & smoothies — 63 locations
+karaoke — 10 locations
+kebab — 2 locations
+keys & locksmiths — 1 locations
+kids activities — 1 locations
+kids hair salons — 1 locations
+kitchen & bath — 22 locations
+kitchen supplies — 1 locations
+knitting supplies — 5 locations
+kombucha — 2 locations
+korean — 6 locations
+kosher — 4 locations
+landmarks & historical buildings — 2 locations
+landscape architects — 1 locations
+landscaping — 3 locations
+laotian — 1 locations
+laser hair removal — 5 locations
+latin american — 41 locations
+laundromat — 5 locations
+laundry services — 41 locations
+leather goods — 10 locations
+lebanese — 4 locations
+leisure centers — 1 locations
+life coach — 1 locations
+lighting fixtures & equipment — 6 locations
+lingerie — 15 locations
+live/raw food — 6 locations
+local flavor — 114 locations
+local services — 107 locations
+lounges — 106 locations
+luggage — 2 locations
+macarons — 2 locations
+mags — 52 locations
+mailbox centers — 1 locations
+makeup artists — 35 locations
+mass media — 2 locations
+massage — 56 locations
+massage therapy — 22 locations
+maternity wear — 2 locations
+mattresses — 6 locations
+meat shops — 23 locations
+mediators — 1 locations
+medical spas — 10 locations
+medical supplies — 4 locations
+medical transportation — 1 locations
+meditation centers — 1 locations
+mediterranean — 45 locations
+men's clothing — 66 locations
+men's hair salons — 16 locations
+metal fabricators — 2 locations
+mexican — 98 locations
+middle eastern — 30 locations
+mobile home repair — 1 locations
+mobile phone accessories — 7 locations
+mobile phone repair — 3 locations
+mobile phones — 14 locations
+mobility equipment sales & services — 1 locations
+modern european — 9 locations
+moroccan — 1 locations
+motorcycle dealers — 1 locations
+motorcycle gear — 2 locations
+motorcycle repair — 1 locations
+museums — 15 locations
+music & dvds — 13 locations
+music & video — 52 locations
+music venues — 102 locations
+musical instrument services — 2 locations
+musical instruments & teachers — 5 locations
+musicians — 3 locations
+nail salons — 109 locations
+nail technicians — 11 locations
+naturopathic/holistic — 3 locations
+new mexican cuisine — 3 locations
+newspapers & magazines — 1 locations
+nightlife — 814 locations
+noodles — 13 locations
+nurseries & gardening — 13 locations
+nutritionists — 3 locations
+office equipment — 5 locations
+oil change stations — 1 locations
+optometrists — 9 locations
+organic stores — 3 locations
+orthotics — 2 locations
+outdoor furniture stores — 2 locations
+outdoor gear — 9 locations
+outlet stores — 2 locations
+paddleboarding — 1 locations
+paint & sip — 2 locations
+paint stores — 3 locations
+paint-your-own pottery — 1 locations
+painters — 2 locations
+pakistani — 4 locations
+pan asian — 2 locations
+parks — 2 locations
+party & event planning — 38 locations
+party equipment rentals — 2 locations
+party supplies — 10 locations
+pasta shops — 1 locations
+patisserie/cake shop — 7 locations
+pawn shops — 3 locations
+performing arts — 19 locations
+perfume — 5 locations
+permanent makeup — 2 locations
+persian/iranian — 1 locations
+personal chefs — 5 locations
+personal shopping — 8 locations
+peruvian — 5 locations
+pet photography — 1 locations
+pet services — 1 locations
+pets — 1 locations
+pharmacy — 11 locations
+photo booth rentals — 1 locations
+photographers — 4 locations
+photography stores & services — 24 locations
+piano bars — 3 locations
+piercing — 14 locations
+pilates — 1 locations
+pizza — 150 locations
+plus size fashion — 5 locations
+poke — 7 locations
+polish — 1 locations
+pool halls — 8 locations
+pop-up restaurants — 11 locations
+pop-up shops — 5 locations
+popcorn shops — 2 locations
+post offices — 1 locations
+pretzels — 3 locations
+print media — 1 locations
+printing services — 6 locations
+private jet charter — 1 locations
+professional services — 26 locations
+professional sports teams — 1 locations
+propane — 1 locations
+psychics — 2 locations
+public art — 1 locations
+public markets — 2 locations
+public services & government — 4 locations
+pubs — 67 locations
+rafting/kayaking — 1 locations
+ramen — 10 locations
+real estate — 7 locations
+real estate agents — 1 locations
+recycling center — 1 locations
+reflexology — 7 locations
+reiki — 1 locations
+religious items — 4 locations
+religious organizations — 2 locations
+resorts — 11 locations
+restaurant supplies — 1 locations
+restaurants — 1,946 locations
+rugs — 3 locations
+russian — 1 locations
+salad — 102 locations
+salvadoran — 1 locations
+sandwiches — 310 locations
+saunas — 3 locations
+screen printing — 2 locations
+screen printing/t-shirt printing — 1 locations
+seafood — 293 locations
+seafood markets — 29 locations
+security systems — 1 locations
+session photography — 1 locations
+sewing & alterations — 8 locations
+shades & blinds — 1 locations
+shanghainese — 1 locations
+shared office spaces — 1 locations
+shaved ice — 18 locations
+shaved snow — 2 locations
+shipping centers — 1 locations
+shoe repair — 1 locations
+shoe stores — 42 locations
+shopping — 849 locations
+shopping centers — 9 locations
+shredding services — 1 locations
+shutters — 1 locations
+signmaking — 1 locations
+skate shops — 2 locations
+skin care — 56 locations
+smokehouse — 2 locations
+social clubs — 5 locations
+soul food — 55 locations
+soup — 26 locations
+southern — 145 locations
+souvenir shops — 24 locations
+spanish — 13 locations
+specialty food — 195 locations
+specialty schools — 14 locations
+spiritual shop — 11 locations
+sporting goods — 48 locations
+sports bars — 66 locations
+sports clubs — 1 locations
+sports wear — 17 locations
+spray tanning — 12 locations
+stadiums & arenas — 1 locations
+steakhouses — 34 locations
+street vendors — 18 locations
+strip clubs — 7 locations
+striptease dancers — 3 locations
+sunglasses — 2 locations
+supernatural readings — 12 locations
+sushi bars — 46 locations
+swimming pools — 2 locations
+swimwear — 5 locations
+szechuan — 1 locations
+tabletop games — 1 locations
+tableware — 2 locations
+tacos — 22 locations
+taiwanese — 2 locations
+tanning — 16 locations
+tapas bars — 16 locations
+tapas/small plates — 44 locations
+tasting classes — 1 locations
+tattoo — 24 locations
+tattoo removal — 1 locations
+tea rooms — 9 locations
+team building activities — 1 locations
+teeth whitening — 1 locations
+telecommunications — 4 locations
+teppanyaki — 2 locations
+tex-mex — 17 locations
+thai — 24 locations
+themed cafes — 1 locations
+threading services — 4 locations
+thrift stores — 26 locations
+ticket sales — 1 locations
+tiki bars — 6 locations
+tires — 3 locations
+tobacco shops — 31 locations
+tours — 27 locations
+toy stores — 18 locations
+traditional chinese medicine — 1 locations
+transportation — 2 locations
+travel agents — 1 locations
+travel services — 4 locations
+trinidadian — 2 locations
+tui na — 1 locations
+turkish — 6 locations
+tv mounting — 1 locations
+ukrainian — 1 locations
+uniforms — 3 locations
+used — 34 locations
+vacation rental agents — 1 locations
+vacation rentals — 8 locations
+vape shops — 17 locations
+vegan — 46 locations
+vegetarian — 62 locations
+venezuelan — 3 locations
+venues & event spaces — 133 locations
+video game stores — 1 locations
+videos & video game rental — 8 locations
+vietnamese — 46 locations
+vintage & consignment — 34 locations
+vinyl records — 9 locations
+vitamins & supplements — 3 locations
+vocational & technical school — 1 locations
+waffles — 10 locations
+walking tours — 3 locations
+wallpapering — 1 locations
+watch repair — 2 locations
+watches — 6 locations
+water delivery — 1 locations
+water purification services — 1 locations
+waxing — 70 locations
+web design — 1 locations
+wedding planning — 10 locations
+weight loss centers — 1 locations
+whiskey bars — 5 locations
+wholesale stores — 10 locations
+wholesalers — 1 locations
+wigs — 6 locations
+windshield installation & repair — 1 locations
+wine & spirits — 118 locations
+wine bars — 63 locations
+wine tasting classes — 1 locations
+wine tasting room — 4 locations
+wine tours — 1 locations
+wineries — 10 locations
+women's clothing — 133 locations
+wraps — 4 locations
+yelp events — 1 locations
+yoga — 5 locations

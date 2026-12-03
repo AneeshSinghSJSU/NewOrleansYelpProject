@@ -1,0 +1,309 @@
+All category labels on New Orleans restaurant businesses
+
+Distinct category labels: 300
+Cohort: New Orleans, LA businesses with the exact Restaurants label.
+Each location is counted once per category; categories overlap.
+Counts use Yelp city labels, before an official spatial boundary join.
+
+ALPHABETICAL LIST
+
+acai bowls — 3 locations
+active life — 13 locations
+adult — 1 locations
+adult entertainment — 2 locations
+african — 5 locations
+american (new) — 324 locations
+american (traditional) — 299 locations
+apartments — 1 locations
+aquariums — 1 locations
+arabic — 1 locations
+arcades — 4 locations
+argentine — 1 locations
+art galleries — 5 locations
+art tours — 1 locations
+arts & crafts — 3 locations
+arts & entertainment — 86 locations
+asian fusion — 53 locations
+auction houses — 1 locations
+automotive — 4 locations
+bagels — 26 locations
+bakeries — 81 locations
+bar crawl — 1 locations
+barbeque — 61 locations
+barbers — 1 locations
+bars — 509 locations
+basque — 3 locations
+beauty & spas — 2 locations
+bed & breakfast — 1 locations
+beer — 67 locations
+beer bar — 16 locations
+beer gardens — 5 locations
+bike repair/maintenance — 1 locations
+bikes — 1 locations
+boat charters — 3 locations
+boat tours — 1 locations
+boating — 1 locations
+books — 2 locations
+bookstores — 2 locations
+bowling — 2 locations
+brasseries — 9 locations
+brazilian — 6 locations
+breakfast & brunch — 367 locations
+breweries — 8 locations
+brewpubs — 3 locations
+british — 1 locations
+bubble tea — 6 locations
+buffets — 9 locations
+burgers — 202 locations
+burmese — 2 locations
+butcher — 7 locations
+cabaret — 1 locations
+cafes — 173 locations
+cafeteria — 6 locations
+cajun/creole — 402 locations
+candy stores — 4 locations
+cards & stationery — 1 locations
+caribbean — 34 locations
+caterers — 68 locations
+champagne bars — 4 locations
+cheese shops — 8 locations
+cheesesteaks — 8 locations
+chicken shop — 25 locations
+chicken wings — 112 locations
+chinese — 69 locations
+chocolatiers & shops — 4 locations
+christmas trees — 1 locations
+cigar bars — 1 locations
+cocktail bars — 161 locations
+coffee & tea — 208 locations
+coffee roasteries — 9 locations
+colombian — 3 locations
+comfort food — 39 locations
+community service/non-profit — 1 locations
+convenience stores — 25 locations
+cooking classes — 2 locations
+cooking schools — 4 locations
+country clubs — 1 locations
+creperies — 11 locations
+cuban — 13 locations
+cultural center — 1 locations
+cupcakes — 2 locations
+custom cakes — 3 locations
+dance clubs — 7 locations
+day spas — 1 locations
+delicatessen — 2 locations
+delis — 64 locations
+desserts — 73 locations
+dim sum — 4 locations
+diners — 46 locations
+discount store — 1 locations
+distilleries — 1 locations
+dive bars — 28 locations
+do-it-yourself food — 3 locations
+donuts — 26 locations
+drive-thru bars — 2 locations
+drugstores — 1 locations
+eatertainment — 2 locations
+education — 5 locations
+egyptian — 1 locations
+electronics repair — 1 locations
+empanadas — 4 locations
+ethiopian — 3 locations
+ethnic food — 17 locations
+ethnic grocery — 1 locations
+event planning & services — 157 locations
+falafel — 6 locations
+farmers market — 5 locations
+fashion — 1 locations
+fast food — 142 locations
+festivals — 5 locations
+filipino — 7 locations
+fish & chips — 7 locations
+fitness & instruction — 3 locations
+flowers & gifts — 3 locations
+fondue — 2 locations
+food — 725 locations
+food court — 15 locations
+food delivery services — 30 locations
+food stands — 22 locations
+food tours — 1 locations
+food trucks — 62 locations
+french — 86 locations
+fruits & veggies — 7 locations
+gas stations — 4 locations
+gastropubs — 31 locations
+gay bars — 3 locations
+gelato — 6 locations
+german — 3 locations
+gift shops — 2 locations
+gluten-free — 29 locations
+golf — 2 locations
+golf equipment — 1 locations
+golf lessons — 1 locations
+greek — 16 locations
+grocery — 36 locations
+gyms — 2 locations
+hair salons — 1 locations
+haitian — 2 locations
+halal — 11 locations
+hawaiian — 9 locations
+health & medical — 3 locations
+health markets — 5 locations
+herbal shops — 2 locations
+herbs & spices — 1 locations
+historical tours — 1 locations
+holiday decorations — 1 locations
+home & garden — 3 locations
+home decor — 1 locations
+home services — 3 locations
+honduran — 3 locations
+hookah bars — 7 locations
+hot dogs — 23 locations
+hotels — 29 locations
+hotels & travel — 38 locations
+ice cream & frozen yogurt — 26 locations
+imported food — 4 locations
+indian — 14 locations
+indoor playcentre — 1 locations
+international grocery — 2 locations
+internet cafes — 6 locations
+irish — 5 locations
+irish pub — 3 locations
+italian — 121 locations
+japanese — 54 locations
+japanese curry — 1 locations
+jazz & blues — 29 locations
+juice bars & smoothies — 48 locations
+karaoke — 5 locations
+kebab — 4 locations
+kids activities — 1 locations
+kitchen & bath — 1 locations
+korean — 6 locations
+kosher — 4 locations
+landmarks & historical buildings — 2 locations
+laotian — 1 locations
+latin american — 51 locations
+lebanese — 9 locations
+live/raw food — 7 locations
+local flavor — 46 locations
+local services — 3 locations
+lounges — 58 locations
+macarons — 3 locations
+mags — 2 locations
+malaysian — 1 locations
+mass media — 1 locations
+meat shops — 14 locations
+mediterranean — 58 locations
+mexican — 124 locations
+middle eastern — 41 locations
+modern european — 9 locations
+moroccan — 1 locations
+music & video — 2 locations
+music venues — 44 locations
+musicians — 2 locations
+new mexican cuisine — 6 locations
+nicaraguan — 1 locations
+nightlife — 541 locations
+noodles — 15 locations
+nurseries & gardening — 1 locations
+nutritionists — 1 locations
+organic stores — 2 locations
+pakistani — 4 locations
+pan asian — 2 locations
+parks — 2 locations
+party & event planning — 20 locations
+party supplies — 1 locations
+pasta shops — 2 locations
+patisserie/cake shop — 5 locations
+performing arts — 2 locations
+persian/iranian — 1 locations
+personal chefs — 7 locations
+personal shopping — 1 locations
+peruvian — 5 locations
+photographers — 1 locations
+piano bars — 2 locations
+pizza — 172 locations
+poke — 9 locations
+polish — 1 locations
+pool halls — 4 locations
+pop-up restaurants — 17 locations
+pop-up shops — 3 locations
+popcorn shops — 1 locations
+pretzels — 2 locations
+professional services — 1 locations
+public services & government — 2 locations
+pubs — 39 locations
+ramen — 11 locations
+real estate — 2 locations
+real estate agents — 1 locations
+religious organizations — 1 locations
+resorts — 2 locations
+restaurants — 2,261 locations
+russian — 1 locations
+salad — 124 locations
+salvadoran — 1 locations
+sandwiches — 354 locations
+seafood — 332 locations
+seafood markets — 22 locations
+shanghainese — 1 locations
+shared office spaces — 1 locations
+shaved ice — 7 locations
+shaved snow — 1 locations
+shopping — 39 locations
+shopping centers — 2 locations
+skin care — 1 locations
+smokehouse — 2 locations
+social clubs — 1 locations
+soul food — 70 locations
+soup — 31 locations
+southern — 155 locations
+souvenir shops — 2 locations
+spanish — 18 locations
+specialty food — 108 locations
+specialty schools — 5 locations
+sporting goods — 2 locations
+sports bars — 54 locations
+sports wear — 1 locations
+steakhouses — 37 locations
+street vendors — 16 locations
+supernatural readings — 1 locations
+sushi bars — 50 locations
+swimming pools — 2 locations
+szechuan — 2 locations
+tabletop games — 1 locations
+tacos — 38 locations
+taiwanese — 3 locations
+tapas bars — 18 locations
+tapas/small plates — 48 locations
+tea rooms — 5 locations
+teppanyaki — 2 locations
+tex-mex — 21 locations
+thai — 25 locations
+themed cafes — 2 locations
+tiki bars — 5 locations
+tobacco shops — 3 locations
+tours — 6 locations
+travel agents — 1 locations
+travel services — 2 locations
+tree services — 1 locations
+trinidadian — 3 locations
+turkish — 6 locations
+ukrainian — 1 locations
+vape shops — 1 locations
+vegan — 68 locations
+vegetarian — 70 locations
+venezuelan — 4 locations
+venues & event spaces — 63 locations
+vietnamese — 57 locations
+vitamins & supplements — 1 locations
+waffles — 12 locations
+walking tours — 1 locations
+wedding planning — 4 locations
+whiskey bars — 4 locations
+wholesale stores — 3 locations
+wine & spirits — 67 locations
+wine bars — 61 locations
+wine tasting room — 2 locations
+wineries — 5 locations
+wraps — 8 locations
+yelp events — 1 locations
