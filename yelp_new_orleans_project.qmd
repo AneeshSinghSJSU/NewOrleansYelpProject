@@ -1,0 +1,1294 @@
+---
+title: "Yelp New Orleans Restaurant Analysis"
+subtitle: "Bayesian ratings and official NSA/ward restaurant-pattern comparisons"
+date: 2026-11-25
+from: markdown-smart
+format:
+  html:
+    html-math-method: mathml
+    toc: true
+    code-fold: false
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Project question
+
+Where can someone find the best European and Mediterranean food in New Orleans, and how do restaurant patterns compare across Neighborhood Statistical Areas and wards?
+
+Our primary restaurant ranking uses the highest Bayesian reviewer-normalized score from users who reviewed at least five distinct selected restaurants, calculated in Step 8 below. Step 10 averages these normalized Bayesian restaurant scores within each NSA and ward, giving each scored business ID equal weight. Step 9 now compares restaurant counts using official City Neighborhood Statistical Area (NSA) and ward polygons, while retaining all five geographic systems in the instructions' comparison table. The interpretation is descriptive: restaurant patterns can suggest cultural presence, while changes in residents' demographics require separate evidence.
+
+The accepted geographic rule is containment within the **2024 Census New Orleans place boundary**. All subsequent analysis will use **252 restaurant listings, 67,127 reviews, 13 cuisine labels, and 17 recorded ZIP codes**. The earlier steps document the original 255 cuisine candidates and their 67,232 reviews before this boundary filter.
+
+Step 6 spatially assigns the active cohort to all five requested systems using City-hosted geometry, with tracts derived from City block groups. All 252 restaurants are assigned exactly once in each system, including **15 distinct ZCTAs**. Spatial ZCTAs and Yelp's 17 recorded ZIP labels are kept as separate fields.
+
+Step 7 prepares reviewer-normalized data using each user's mean score in this group and requires at least five distinct restaurants reviewed per user. The eligible subset contains **956 reviewers and 9,487 reviews**, representing **14.13%** of the 67,127 category reviews. Step 8 now compares Bayesian restaurant ratings using all reviewers and the eligible-reviewer subset.
+
+## Completed results
+
+The full import and cleaning script has been run and its saved tables have been checked.
+
+| Check | Verified result |
+|---|---:|
+| Business records imported | 150,346 |
+| Review records scanned | 6,990,280 |
+| New Orleans restaurants retained | 2,261 |
+| Reviews retained for those restaurants | 476,565 |
+| Distinct reviewers in the retained reviews | 201,869 |
+| Duplicate review IDs | 0 |
+| Missing or invalid review ratings | 0 |
+| Restaurants with missing coordinates | 0 |
+| Restaurants with a missing postal code | 1 |
+| Active restaurants inside the accepted boundary | 252 |
+| Reviews for the active restaurants | 67,127 |
+| Recorded ZIP codes in the active analysis | 17 |
+| City/place mismatches in the active analysis | 0 |
+| Geographic systems compared | 5 |
+| Spatially assigned ZCTAs with active restaurants | 15 |
+| Unmatched restaurants per geographic system | 0 |
+| Reviewers meeting the five-distinct-restaurant minimum | 956 |
+| Normalized reviews from eligible reviewers | 9,487 |
+| Restaurants with eligible-reviewer reviews | 250 |
+
+The raw data and saved tables are already in this RStudio project. The import chunks below are displayed with `eval: false` because the full import is complete. You can review or run them a section at a time. Rendering this document loads the smaller saved tables in the inspection sections.
+
+## Step 1: Import the business JSON
+
+The two raw JSON files are in `data/raw/`. Each line contains one record. `stream_in()` reads those records into R, and `select()` keeps the columns needed for the project. We also retain optional `GoodForMeal` information. The European cuisine selection is defined separately in Step 3.
+
+```{r}
+#| label: import-business
+#| eval: false
+
+source("R/import.R")
+
+dim(business)
+dplyr::glimpse(business)
+```
+
+## Step 2: Clean and filter to New Orleans restaurants
+
+Our initial definition is a business with state `LA`, city `New Orleans` after normalizing capitalization and whitespace, and an exact `Restaurants` label in its comma-separated categories.
+
+`filter()` selects matching rows. `mutate()` cleans the names, categories, and postal codes. Blank postal codes become `NA`, and `distinct()` keeps one row per business ID. We retain both open and closed restaurants from the dataset snapshot. An official geographic boundary check belongs to the later spatial-analysis step.
+
+```{r}
+#| label: clean-restaurants
+#| eval: false
+
+source("R/clean.R")
+
+# The script saves the cleaned business table and loads the existing
+# complete review table, or imports reviews in chunks when the cache is absent.
+print(business_checks)
+```
+
+## Finish Step 1: Import the matching reviews in chunks
+
+We identify the restaurant IDs before importing reviews so that each chunk can be filtered immediately. The code scans the entire review file in batches of 9,487 records and retains every matching review. It keeps review ID, business ID, reviewer ID, stars, and date. Review text and vote counts remain available in the raw JSON.
+
+The retained reviews are saved before printing their summary. This preserves the completed import if a later display operation fails.
+
+```{r}
+#| label: import-reviews
+#| eval: false
+
+# Rebuild the complete review table only when needed, such as after
+# replacing the raw Yelp dataset. The reader is defined in R/import.R.
+review_import <- read_restaurant_reviews(
+  restaurant_ids = new_orleans_restaurants$business_id
+)
+new_orleans_reviews <- review_import$reviews
+saveRDS(
+  new_orleans_reviews,
+  "data/new_orleans/reviews_new_orleans.rds",
+  compress = "xz"
+)
+```
+
+## Load and inspect the completed tables
+
+This section uses the saved results and can be run directly in RStudio. It does not repeat the large JSON import.
+
+```{r}
+#| label: load-completed-tables
+
+new_orleans_restaurants <- readRDS(
+  "data/new_orleans/business_new_orleans.rds"
+)
+new_orleans_reviews <- readRDS(
+  "data/new_orleans/reviews_new_orleans.rds"
+)
+
+completed_results <- data.frame(
+  table = c("New Orleans restaurants", "Reviews for those restaurants"),
+  rows = c(nrow(new_orleans_restaurants), nrow(new_orleans_reviews)),
+  columns = c(ncol(new_orleans_restaurants), ncol(new_orleans_reviews))
+)
+
+knitr::kable(completed_results, caption = "Saved tables loaded from this project")
+```
+
+Run `View(new_orleans_restaurants)` or `View(new_orleans_reviews)` in the RStudio Console to browse either table.
+
+## Large-data management and data-quality notes
+
+- The Yelp data are available locally in `data/raw/`, including the original `yelp_dataset.tar` archive. This project uses the business and review JSON files; raw files remain local and are excluded from Git.
+- The raw files occupy about 5.46 GB. The review file is processed in chunks so unrelated reviews are discarded during import.
+- The final results use the complete matching review set. A separate development sample was used to check the code; it is not used in these final tables.
+- The filtered tables use compressed RDS files. The restaurant file is about 125 KB and the review file is about 15.8 MB.
+- The project `.gitignore` excludes raw data, archives, and local RStudio files.
+- The business metadata's `review_count` totals 466,124 for these restaurants, while the review file contains 476,565 matching records. We retain all matching records. Later Bayesian calculations will use counts and means computed from the review records.
+- The retained reviews span March 14, 2005 through January 19, 2022. They describe the dataset snapshot.
+
+The canonical source files are [R/import.R](R/import.R), [R/clean.R](R/clean.R), and [R/analysis.R](R/analysis.R). Running `source("R/analysis.R")` loads the preceding scripts and reuses the saved complete review table.
+
+
+## Step 3: Select European and Mediterranean restaurants
+
+The cuisine selection supports the question of **where to find the best European and Mediterranean food in New Orleans**, using Bayesian restaurant ratings. The initial ZIP-based area plan remains documented here; the current focused comparison of NSAs and wards appears in Step 9.
+
+### Inclusion rule and all selected labels
+
+A business must satisfy all of these conditions:
+
+1. State `LA` and city `New Orleans`, using the same capitalization and whitespace cleaning as Step 2.
+2. An exact `Restaurants` category label.
+3. A recorded `attributes$RestaurantsPriceRange2` value. Missing values, blanks, and the text values `None`, `NA`, `N/A`, and `null` are excluded case-insensitively.
+4. At least one of the following **13 exact cuisine labels**, after normalizing capitalization and whitespace:
+
+**Basque, French, German, Greek, Irish, Italian, Mediterranean, Modern European, Polish, Russian, Spanish, Turkish, and Ukrainian.**
+
+This is an explicit project definition of the European and Mediterranean cuisine group. It includes Turkish, Russian, and Mediterranean as requested. A location with both `Mediterranean` and `Restaurants` qualifies without another European cuisine label, provided the existing city and recorded-price filters also hold. Matching several labels still produces one restaurant row and one restaurant contribution to a later combined area mean.
+
+Yelp's [category reference](https://docs.developer.yelp.com/docs/resources-categories) includes `British`. Neither `British` nor `English` occurs in our price-qualified New Orleans restaurant data, so neither adds a restaurant to this selection.
+
+The following dish and venue labels do not qualify a restaurant on their own. The labels considered but not used as standalone qualifiers are **Pizza, Pasta Shops, Creperies, Fondue, Gelato, Fish & Chips, Tapas Bars, Tapas/Small Plates, Brasseries, Gastropubs, Pubs, and Irish Pub**. A restaurant carrying one of these labels is still included when it also has any selected cuisine label. For example, the inspected data include Japanese and Mexican restaurants with `Tapas Bars`, so that label alone does not establish the cuisine group.
+
+### Run the selection code
+
+The full reproducible code is split across [R/import.R](R/import.R), [R/clean.R](R/clean.R), and [R/analysis.R](R/analysis.R). Running `analysis.R` imports business metadata, applies the restaurant, price, and cuisine rules, rebuilds the four category-reference lists, counts category pairs, and saves the selected businesses and figure. It reuses the saved full review table when available.
+
+```{r}
+#| label: run-european-selection
+#| eval: false
+
+source("R/analysis.R")
+```
+
+### Selected restaurants and category counts
+
+The initial city-label selection contains **255 distinct cuisine candidates** from **1,946 price-qualified restaurants**, before the Step 5 boundary filter. The category counts below overlap, so they do not add up to the unique restaurant count. Mediterranean contributes 45 candidates, of which 15 already matched another selected label. Adding it therefore increases the candidate selection by 30 restaurants, from 225 to 255. The accepted active cohort is the 252 restaurants remaining after Step 5.
+
+```{r}
+#| label: load-european-selection
+
+european_category_analysis <- readRDS(
+  "data/new_orleans/european_category_analysis.rds"
+)
+selected_restaurants <- readRDS(
+  "data/new_orleans/european_restaurants.rds"
+)
+selected_categories <- european_category_analysis$selected_categories
+
+knitr::kable(
+  european_category_analysis$category_counts,
+  col.names = c("Cuisine label", "Restaurants"),
+  caption = "Selected cuisine labels among price-qualified restaurants"
+)
+```
+
+![European cuisine category counts. Restaurants may have multiple labels.](figures/european_category_counts.png)
+
+The selected group includes the national and regional cuisine labels, `Modern European`, and the explicitly requested `Mediterranean` label. Italian, French, and Mediterranean are the most common selected labels. Several other labels have only one to six matches; those sparse counts will matter when interpreting later rankings.
+
+### Category co-occurrence evidence
+
+The table counts restaurants carrying both labels in each pair. The most common observed pairs are Greek and Mediterranean: 8 restaurants; French and Modern European: 4 restaurants; Mediterranean and Turkish: 4 restaurants. The same restaurant can contribute to several different pairs.
+
+```{r}
+#| label: european-category-pairs
+
+knitr::kable(
+  european_category_analysis$category_pairs,
+  col.names = c("First cuisine label", "Second cuisine label", "Restaurants"),
+  caption = "Observed pairs of selected cuisine labels"
+)
+```
+
+### ZIP-code coverage
+
+ZIP codes are the geographic areas for the Step 3 minimum. The **255 selected European/Mediterranean restaurants** span **18 distinct recorded ZIP codes**, so both the **at least 10 restaurants** requirement and the **at least seven geographic areas** requirement are satisfied. All selected restaurants have recorded ZIP codes and coordinates.
+
+The counts below use Yelp's `postal_code` field for the initial candidates and count each restaurant once. The accepted boundary filter in Step 5 leaves 17 recorded ZIP codes, which also satisfies the seven-area minimum. Census ZCTA assignment and the later geographic-system comparison remain separate tasks.
+
+```{r}
+#| label: zip-code-coverage
+
+zip_code_counts <- european_category_analysis$zip_code_counts
+knitr::kable(
+  zip_code_counts,
+  col.names = c("ZIP code", "Selected restaurants"),
+  caption = "Selected European/Mediterranean restaurants by ZIP code"
+)
+```
+
+Run `View(selected_restaurants)` in RStudio to inspect every selected restaurant and its `european_labels` field. The original `business_stars` and `business_review_count` fields are retained as metadata; the later Bayesian calculation will use the actual review records.
+
+
+## Step 4: Filter reviews and join restaurant details
+
+The initial review-filtering portion of Step 4 is complete. The candidate table contains **67,232 reviews for all 255 European/Mediterranean candidates**, with no duplicate review IDs or unrelated business IDs. Step 5 prepares the accepted active cohort's **67,127 reviews for 252 restaurants** separately. The complete New Orleans review cache is preserved.
+
+The filtering code is part of `R/analysis.R`:
+
+```{r}
+#| label: filter-selected-reviews
+#| eval: false
+
+european_reviews <- new_orleans_reviews |>
+  dplyr::semi_join(selected_restaurants, by = "business_id")
+saveRDS(
+  european_reviews,
+  "data/new_orleans/european_reviews.rds",
+  compress = "xz"
+)
+```
+
+Load the saved table to inspect or verify it without rerunning the import:
+
+```{r}
+#| label: selected-review-checks
+
+european_reviews <- readRDS("data/new_orleans/european_reviews.rds")
+review_filter_summary <- data.frame(
+  reviews = nrow(european_reviews),
+  restaurants = length(unique(european_reviews$business_id)),
+  duplicate_review_ids = sum(duplicated(european_reviews$review_id)),
+  unrelated_reviews = sum(
+    !european_reviews$business_id %in% selected_restaurants$business_id
+  )
+)
+knitr::kable(review_filter_summary, caption = "Filtered review verification")
+```
+
+In the RStudio Console, run `View(european_reviews)` to inspect the original candidate-review cache. Each row is one individual review. The accepted cohort's review tables now also have joined copies containing restaurant details, as described below.
+
+### Attach each restaurant by business_id
+
+The business-details join is complete for the accepted 252-restaurant cohort. It uses the strict geographic result from Step 5 and also prepares joined copies of the normalized tables from Step 7. The original unjoined tables are retained.
+
+```{r}
+#| label: join-reviews-to-restaurants
+#| eval: false
+
+restaurant_details <- sf::st_drop_geometry(readRDS(
+  "data/new_orleans/european_restaurants_strict_new_orleans.rds"
+))
+analysis_reviews <- readRDS(
+  "data/new_orleans/european_reviews_strict_new_orleans.rds"
+)
+reviews_with_restaurants <- analysis_reviews |>
+  dplyr::left_join(
+    restaurant_details,
+    by = "business_id",
+    relationship = "many-to-one"
+  )
+```
+
+The production helper in `R/analysis.R` checks one lookup row per business and matching business IDs for every review, applies this join to all three review versions, and puts `business_name` next to the ID. The many-to-one relationship permits many reviews per restaurant while preventing a restaurant lookup with duplicate keys from multiplying reviews.
+
+```{r}
+#| label: load-joined-review-tables
+
+reviews_with_restaurants <- readRDS("data/new_orleans/reviews_with_restaurants.rds")
+normalized_reviews_with_restaurants <- readRDS(
+  "data/new_orleans/normalized_reviews_with_restaurants.rds"
+)
+eligible_reviews_with_restaurants <- readRDS(
+  "data/new_orleans/eligible_reviews_with_restaurants.rds"
+)
+review_restaurant_join_checks <- readRDS(
+  "data/new_orleans/review_restaurant_join_checks.rds"
+)
+knitr::kable(
+  review_restaurant_join_checks[
+    , c("review_table", "reviews_before", "reviews_after", "restaurants",
+        "unmatched_reviews", "duplicate_review_ids")
+  ],
+  col.names = c("Review table", "Rows before", "Rows after", "Restaurants",
+                "Unmatched reviews", "Duplicate review IDs"),
+  caption = "Business-ID join checks for all three active review versions"
+)
+```
+
+The joined raw table has **67,127 rows and 21 columns**; the all-normalized and eligible-normalized tables have **67,127 and 9,487 rows**, respectively, with **29 columns** each. Eligible reviews still cover 250 restaurants because the two restaurants with no eligible reviews have no rows in that subset. No review is added, dropped, or duplicated by these joins, and every attached restaurant field matches its business-ID lookup value.
+
+Added columns include names, addresses, coordinates, categories, cuisine labels, price ranges, open/closed status, and business-level rating/count metadata. `stars` remains the individual review rating; `business_stars` is the restaurant's Yelp metadata rating. Dates, user baselines, eligibility flags, and normalized scores remain unchanged.
+
+Geometry is excluded from the repeated review rows; latitude/longitude remain as columns. The attached `GEOID` and `place_name` identify the containing city place from Step 5. They are not ZCTA/tract/ward codes. The five-system assignment table remains separate, avoiding a fivefold multiplication of review rows and preserving the pending final choice of internal geography.
+
+```{r}
+#| label: joined-review-preview
+
+knitr::kable(
+  head(eligible_reviews_with_restaurants[
+    , c("business_name", "stars", "reviewer_mean", "normalized_mean_score")
+  ], 5),
+  digits = 3,
+  caption = "First five eligible reviews with restaurant names attached"
+)
+```
+
+Run `View(eligible_reviews_with_restaurants)` or `View(review_restaurant_join_checks)` in RStudio. The joined copies are saved in `data/new_orleans/` as `reviews_with_restaurants.rds`, `normalized_reviews_with_restaurants.rds`, and `eligible_reviews_with_restaurants.rds`, with checks in `review_restaurant_join_checks.rds`.
+
+## Step 5: Compare Yelp city with the Census place
+
+Following the project instructions, we use `tigris::places(state = "LA", cb = TRUE, year = 2024, class = "sf")` to obtain the [2024 Census cartographic place boundaries](https://www.census.gov/geographies/mapping-files/2024/geo/carto-boundary-file.html). The unmodified Louisiana input contains 489 polygons at 1:500,000 scale and is cached in `data/raw/boundaries/louisiana_places_2024.rds`.
+
+All 255 selected restaurants have coordinates. We create points in WGS84 (EPSG:4326) and transform the Census polygons from NAD83 to the same CRS. A left spatial join with `st_within` preserves every restaurant and assigns the containing polygon's `GEOID` and `NAME`, renamed `place_name`. The core join in `R/analysis.R` is:
+
+```{r}
+#| label: census-place-join
+#| eval: false
+
+louisiana_places <- readRDS("data/raw/boundaries/louisiana_places_2024.rds")
+restaurant_points <- sf::st_as_sf(
+  selected_restaurants,
+  coords = c("longitude", "latitude"), crs = 4326, remove = FALSE
+)
+place_boundaries <- louisiana_places |>
+  sf::st_transform(4326) |>
+  dplyr::select(GEOID, place_name = NAME)
+restaurants_with_place <- sf::st_join(
+  restaurant_points, place_boundaries,
+  join = sf::st_within, left = TRUE
+)
+```
+
+The complete script also compares names after normalizing capitalization and excess whitespace, flags unmatched points, and prevents multiple polygon matches from duplicating restaurants. The comparison finds **252 matches, 3 different place names, no unmatched points, and no multiple matches**:
+
+```{r}
+#| label: city-place-comparison
+
+city_place_comparison <- readRDS("data/new_orleans/city_place_comparison.rds")
+city_place_mismatches <- readRDS("data/new_orleans/city_place_mismatches.rds")
+knitr::kable(city_place_comparison, caption = "Yelp city versus containing Census place")
+```
+
+Every mismatch is listed below. Each has Yelp `city = "New Orleans"`:
+
+```{r}
+#| label: all-city-place-mismatches
+
+mismatch_display <- city_place_mismatches[
+  , c("business_name", "address", "postal_code", "city", "place_name")
+]
+mismatch_display$address[mismatch_display$address == ""] <- "Missing in Yelp"
+knitr::kable(
+  mismatch_display,
+  col.names = c("Restaurant", "Yelp address", "Yelp ZIP", "Yelp city", "Census place"),
+  caption = "Candidate city/place mismatches excluded by the accepted geographic filter"
+)
+```
+
+The three records were checked against the original business JSON. Le Petit Bistro's address is blank in that source, and its recorded ZIP is `70115`. A second spatial check in a projected coordinate system assigned the same places to all 255 restaurants. These checks confirm the comparison; they do not establish which source fields should be corrected. The Yelp snapshot predates the 2024 polygons, and these are simplified cartographic boundaries.
+
+All 255 candidates and their reviews remain available in the original files. No source city, ZIP, address, or coordinate has been edited. Following the user's decision, the active analysis excludes the three records outside New Orleans. The original `european_restaurants.rds` documents the pre-boundary candidate cohort; `european_restaurants_with_place.rds` adds place fields, comparison status, and point geometry for those candidates.
+
+To review the details in RStudio without importing the JSON again:
+
+```{r}
+#| label: inspect-city-place-mismatches
+#| eval: false
+
+city_place_mismatches <- readRDS("data/new_orleans/city_place_mismatches.rds")
+View(city_place_mismatches)
+```
+
+### Adopt the strict New Orleans geographic filter
+
+We adapted the instructor's boundary-map template to our object and column names. `place_boundaries` already renames Census `NAME` to `place_name`, and our restaurant rating column is `business_stars`.
+
+```{r}
+#| label: strict-new-orleans-filter-template
+#| eval: false
+
+new_orleans_boundary <- place_boundaries |>
+  dplyr::filter(place_name == "New Orleans")
+
+new_orleans_map_data <- restaurants_with_place |>
+  dplyr::filter(place_name == "New Orleans")
+
+ggplot2::ggplot() +
+  ggplot2::geom_sf(
+    data = new_orleans_boundary, fill = "grey95", color = "grey35"
+  ) +
+  ggplot2::geom_sf(
+    data = new_orleans_map_data,
+    ggplot2::aes(color = business_stars),
+    alpha = 0.65, size = 1.5
+  ) +
+  ggplot2::scale_color_viridis_c(option = "C", limits = c(1, 5)) +
+  ggplot2::labs(
+    title = "European and Mediterranean restaurants within New Orleans",
+    color = "Business\nstars"
+  ) +
+  ggplot2::theme_minimal()
+```
+
+The accepted filter retains **252 restaurants across 17 recorded ZIP codes**. It excludes **Reginelli's Pizzeria (Elmwood), Le Petit Bistro (Kenner), and Calypso Restaurant (River Ridge)**. The two 70123 restaurants are excluded, so that ZIP drops out of the active subset. The original candidate selection remains available with 255 restaurants across 18 ZIP codes.
+
+There are **zero city/place mismatches after this filter** because only records already assigned to the New Orleans polygon remain. The original disagreements persist in the three excluded records. This uses the same polygons and assignments as the initial comparison. A direct `st_within` check confirms that all 252 retained points are inside the New Orleans polygon and that the three excluded points are outside.
+
+A fresh spatial join rebuilt from the saved longitude/latitude values reproduces every saved place name and GEOID. The recheck finds zero mismatches, unmatched points, multiple polygon assignments, duplicate restaurant IDs, or previously flagged restaurants in the active subset. A separate projected-coordinate check also confirms all 252 points are within New Orleans. The user accepted this boundary for subsequent analysis.
+
+```{r}
+#| label: strict-geography-before-after
+
+strict_geography_comparison <- readRDS(
+  "data/new_orleans/strict_geography_comparison.rds"
+)
+knitr::kable(
+  strict_geography_comparison,
+  col.names = c(
+    "Selection", "Restaurants", "City/place matches", "City/place mismatches",
+    "Unmatched places", "Recorded ZIP codes"
+  ),
+  caption = "Initial candidates compared with the accepted strict geographic filter"
+)
+```
+
+![Selected restaurants retained by the strict New Orleans boundary filter, colored by Yelp business stars](figures/european_restaurants_strict_new_orleans.png)
+
+This preparation map colors restaurants by Yelp business stars. Step 8 calculates Bayesian ratings from individual review records. The accepted filter preserves `european_restaurants.rds`, the original spatial join, and the 67,232-review candidate table. Its separate active restaurant and review tables are the inputs for all subsequent steps.
+
+### Active analysis inputs going forward
+
+`analysis_restaurants` contains the 252 restaurants inside the accepted boundary. `analysis_reviews` contains all 67,127 reviews matching those restaurant IDs. The boundary filter excludes 105 candidate reviews: 80 for Reginelli's Pizzeria, 18 for Le Petit Bistro, and 7 for Calypso Restaurant. The original source records remain available.
+
+All 13 cuisine labels remain represented. Compared with the initial category table, Italian changes from 112 to 111 restaurants, French from 74 to 73, and Spanish from 13 to 12; the other category counts are unchanged.
+
+```{r}
+#| label: active-analysis-inputs
+
+analysis_restaurants <- readRDS(
+  "data/new_orleans/european_restaurants_strict_new_orleans.rds"
+)
+analysis_reviews <- readRDS(
+  "data/new_orleans/european_reviews_strict_new_orleans.rds"
+)
+analysis_cohort_results <- data.frame(
+  check = c(
+    "Restaurants", "Reviews", "Recorded ZIP codes", "City/place mismatches",
+    "Unmatched places", "Duplicate review IDs", "Unrelated reviews",
+    "Restaurants without reviews"
+  ),
+  result = c(
+    nrow(analysis_restaurants), nrow(analysis_reviews),
+    length(unique(analysis_restaurants$postal_code)),
+    sum(analysis_restaurants$city_place_status != "Match"),
+    sum(is.na(analysis_restaurants$place_name)),
+    sum(duplicated(analysis_reviews$review_id)),
+    sum(!analysis_reviews$business_id %in% analysis_restaurants$business_id),
+    sum(!analysis_restaurants$business_id %in% analysis_reviews$business_id)
+  )
+)
+knitr::kable(analysis_cohort_results, caption = "Accepted active analysis cohort")
+```
+
+```{r}
+#| label: inspect-strict-geographic-subset
+#| eval: false
+
+new_orleans_map_data <- readRDS(
+  "data/new_orleans/european_restaurants_strict_new_orleans.rds"
+)
+View(new_orleans_map_data)
+View(strict_geography_comparison)
+View(analysis_restaurants)
+View(analysis_reviews)
+```
+
+## Step 6: City-sourced geographic comparison and manual checks
+
+The current five-system comparison uses geometry downloaded from **City of New Orleans GIS** at `maps.nola.gov`. All **252 accepted restaurants** have exactly one polygon match in every system. There are **zero unmatched restaurants and zero multiple assignments**. The accepted Step 5 city outline and the restaurant/review cohort are unchanged.
+
+### Requested comparison table
+
+Number of areas and smallest/largest counts refer to areas containing at least one selected restaurant. Empty areas are retained separately.
+
+```{r}
+#| label: geographic-comparison-table
+
+geographic_comparison <- readRDS("data/new_orleans/geographic_comparison.rds")
+geographic_analysis <- readRDS("data/new_orleans/geographic_analysis.rds")
+knitr::kable(
+  geographic_comparison,
+  col.names = c(
+    "Geographic system", "Number of areas", "Restaurants assigned",
+    "Unmatched restaurants", "Smallest area count", "Largest area count"
+  ),
+  caption = "City-sourced geographic comparison; tracts derived from City block groups"
+)
+```
+
+### City sources and explicit derivations
+
+- **ZCTAs:** [City Zipcodes layer](https://maps.nola.gov/server/rest/services/Reference/Reference_Layers/MapServer/1), using the City's `ZCTA5CE10` identifier. This is the City-hosted 2010 ZCTA version, replacing the previously downloaded 2020 Census ZCTAs.
+- **Block groups:** [City Market Value Analysis 2023 layer](https://maps.nola.gov/server/rest/services/EconomicDevelopment/Market_Value_Analysis/MapServer/4). Its 441 features contain 440 distinct 12-character Orleans Parish block-group GEOIDs. Two features share `220710017561`; their geometry is merged into one unit. We use the geographic geometry and IDs, not the market classifications.
+- **Tracts:** derived by merging the City block-group geometry by the 11-character parent tract GEOID. This is an explicit derivation rather than a claimed standalone City tract download. The resulting 184 tract IDs and 440 block-group IDs match the complete Orleans Parish sets in the earlier Census reference. Every active restaurant's tract and block-group ID is unchanged from that reference. The City labels its input MVA 2023; we do not label it a directly downloaded 2024 Census dataset.
+- **NSAs:** [City Neighborhood Statistical Area layer](https://maps.nola.gov/server/rest/services/Reference/Reference_Layers/MapServer/0).
+- **Wards:** [City Wards layer](https://maps.nola.gov/server/rest/services/Administrative/Administrative_Layers/MapServer/3).
+
+The four original City responses and `sources.json` are saved in `data/raw/boundaries/step6_city/`. The catalog preserves URLs, queries, feature counts, retrieval dates, and checksums. `R/import.R` retrieves and verifies those City sources. `R/analysis.R` merges the block-group parts, derives tracts, transforms geometry to EPSG:26982, clips working polygons to the accepted city outline, and assigns points with `st_within`. No point is snapped or assigned to the nearest area. None of the current City geometries requires validity repair, and clipping changes no restaurant assignments.
+
+The previous inputs remain in `data/raw/boundaries/step6/`. The previous outputs are archived as `geographic_comparison_census_reference.rds` and `geographic_analysis_census_reference.rds`. These preserve the earlier Census downloads and the earlier ZCTA 70130 validity repair. The current source audit lists a City URL for every system, with the tract derivation recorded.
+
+### Rechecked unmatched and multiple assignments
+
+Every system checks all 252 business IDs, including names, addresses, coordinates, area IDs, and the actual City source URL. Each current `polygon_matches` value is one. Zero means unmatched, and a value greater than one would require investigation. A fresh coordinate-based spatial check and independent ray casting on the original City GeoJSON agree on all 1,260 assignments.
+
+```{r}
+#| label: manual-geographic-check-summary
+
+manual_summary <- geographic_analysis$manual_check_summary[
+  , c(
+    "geographic_system", "restaurants_checked", "restaurants_assigned",
+    "unmatched_restaurants", "multiple_polygon_matches"
+  )
+]
+knitr::kable(
+  manual_summary,
+  col.names = c("System", "Checked", "Assigned", "Unmatched", "Multiple matches"),
+  caption = "Freshly verified assignment counts for every system"
+)
+```
+
+### Inspect each system manually in RStudio
+
+The following five files each contain all 252 restaurants. These are plain review tables; loading them does not repeat imports or change project data.
+
+```{r}
+#| label: load-manual-geography-checks
+#| eval: false
+
+check_dir <- "data/new_orleans/geography_checks"
+zcta_checks <- readRDS(file.path(check_dir, "zcta.rds"))
+tract_checks <- readRDS(file.path(check_dir, "tract.rds"))
+block_group_checks <- readRDS(file.path(check_dir, "block_group.rds"))
+nsa_checks <- readRDS(file.path(check_dir, "nsa.rds"))
+ward_checks <- readRDS(file.path(check_dir, "ward.rds"))
+View(zcta_checks)
+View(tract_checks)
+View(block_group_checks)
+View(nsa_checks)
+View(ward_checks)
+```
+
+To inspect only unmatched restaurants, run these commands. Each should open a zero-row table with the column names still visible:
+
+```{r}
+#| label: inspect-unmatched-restaurants
+#| eval: false
+
+View(subset(zcta_checks, polygon_matches == 0L))
+View(subset(tract_checks, polygon_matches == 0L))
+View(subset(block_group_checks, polygon_matches == 0L))
+View(subset(nsa_checks, polygon_matches == 0L))
+View(subset(ward_checks, polygon_matches == 0L))
+```
+
+You can also check `polygon_matches != 1L` to find either unmatched or ambiguous records. `summary.rds` in the same directory contains the five summary checks and City source URLs.
+
+### Recompute the checks directly from coordinates
+
+This optional read-only code rebuilds points from the saved longitude/latitude fields and independently counts containing working polygons. It does not rely on the saved match flags and does not download or save anything.
+
+```{r}
+#| label: recompute-geography-checks
+#| eval: false
+
+recheck_geography <- function(key) {
+  details <- readRDS("data/new_orleans/geographic_analysis.rds")
+  restaurants <- readRDS(
+    "data/new_orleans/european_restaurants_strict_new_orleans.rds"
+  )
+  points <- sf::st_as_sf(
+    sf::st_drop_geometry(restaurants),
+    coords = c("longitude", "latitude"), crs = 4326, remove = FALSE
+  )
+  polygons <- details$boundaries[[key]]
+  stopifnot(!is.null(polygons))
+  hits <- sf::st_within(sf::st_transform(points, sf::st_crs(polygons)), polygons)
+  result <- sf::st_drop_geometry(points)[
+    , c("business_id", "business_name", "address", "postal_code", "latitude", "longitude")
+  ]
+  result$polygon_matches <- lengths(hits)
+  result$area_ids <- vapply(
+    hits, function(i) paste(polygons$area_id[i], collapse = "; "), character(1)
+  )
+  result$unmatched <- result$polygon_matches == 0L
+  result
+}
+
+keys <- c("zcta", "tract", "block_group", "nsa", "ward")
+fresh_checks <- setNames(lapply(keys, recheck_geography), keys)
+vapply(fresh_checks, function(x) sum(x$unmatched), integer(1))
+# Expected: zcta 0, tract 0, block_group 0, nsa 0, ward 0
+```
+
+Run `View(fresh_checks$zcta)` or `View(subset(fresh_checks$zcta, unmatched))`, replacing `zcta` with any of the other keys, to inspect the freshly recomputed results.
+
+### Changes caused by switching source versions
+
+Six ZCTA assignments change when the City-hosted 2010 version replaces the earlier 2020 Census version. The largest ZCTA count becomes **86 instead of 85**. No restaurant is added or removed, and the other four systems retain their previous restaurant-to-area IDs. The following table lists every changed assignment, with addresses to distinguish restaurants sharing a name.
+
+```{r}
+#| label: city-source-assignment-changes
+
+source_changes <- geographic_analysis$source_changes[
+  , c("business_name", "address", "previous_area_id", "area_id")
+]
+knitr::kable(
+  source_changes,
+  col.names = c("Restaurant", "Address", "Previous Census ZCTA", "Current City ZCTA"),
+  caption = "All assignment changes caused by switching ZCTA versions"
+)
+```
+
+The cohort still has **17 recorded Yelp ZIP labels and 15 assigned City ZCTAs**. Twelve Yelp ZIP labels differ from the assigned City ZCTA. Both values are retained in `zip_label_comparison`; these are label differences, separate from unmatched points. ZCTAs approximate ZIP-code areas and should not be described as neighborhoods.
+
+### Area coverage and sparse groups
+
+The City-sourced working footprint contains 18 ZCTAs, 184 derived tracts, 440 block groups, 72 NSAs, and 17 wards with positive-area overlap with the accepted city outline. Empty areas are included below and excluded from the main comparison table. Their rating summaries are missing, not zero.
+
+```{r}
+#| label: geographic-area-quality
+
+quality_display <- geographic_analysis$quality_checks[
+  , c(
+    "geographic_system", "city_overlapping_areas", "occupied_areas",
+    "empty_areas", "areas_with_one_to_four_restaurants"
+  )
+]
+knitr::kable(
+  quality_display,
+  col.names = c(
+    "System", "Areas overlapping city", "Occupied areas", "Empty areas",
+    "Areas with 1–4 restaurants"
+  ),
+  caption = "Coverage and sparsity using City-sourced working boundaries"
+)
+```
+
+Seventy of 84 occupied block groups and 47 of 61 occupied tracts contain only one to four selected restaurants. Later area means can be sensitive to individual restaurants in these small groups. All 17 wards contain at least five restaurants. The detailed area summaries also retain mean and median Yelp business stars; Primary reviewer-normalized Bayesian ratings are reported separately in Steps 8 and 10.
+
+![Selected restaurant counts per occupied City-sourced geographic area](figures/geographic_area_counts.png)
+
+All five systems remain in the geographic comparison. The current focused maps compare NSAs and wards in Step 9; counts alone do not establish which area has the best restaurants or how its resident population has changed.
+
+## Step 7 preparation: Qualify users by distinct restaurants and normalize reviews
+
+The chosen rule is now **at least five distinct restaurants reviewed per user within the accepted European/Mediterranean group**. Count distinct `business_id` values, following the project's existing listing unit. Several reviews at one business count as one restaurant for eligibility. This is not a minimum number of reviews at each restaurant and does not use Yelp-wide user profile counts.
+
+For every review, calculate:
+
+```text
+Normalized review = review stars - that user's mean review stars
+```
+
+The user's mean uses all of their individual review records in the accepted group, including the review being centered. Repeated reviews retain their individual weight in this mean and in restaurant scoring. For example, a four-star review from someone whose usual mean is three becomes +1. These are deviations from reviewers' usual scores, not new five-star ratings.
+
+```{r}
+#| label: normalization-method-example
+#| eval: false
+
+eligible_users <- category_reviews |>
+  group_by(user_id) |>
+  summarise(restaurants_reviewed = n_distinct(business_id), .groups = "drop") |>
+  filter(restaurants_reviewed >= 5L)
+
+normalized_reviews <- category_reviews |>
+  group_by(user_id) |>
+  mutate(reviewer_mean = mean(stars),
+         normalized_mean_score = stars - reviewer_mean) |>
+  ungroup() |>
+  semi_join(eligible_users, by = "user_id")
+```
+
+`n_distinct()` enforces restaurant coverage, `group_by(user_id)` establishes each user's baseline, and `semi_join()` retains every selected-group review by a qualifying user. The complete implementation is in `R/analysis.R`.
+
+```{r}
+#| label: normalization-retention
+
+library(dplyr)
+normalization <- readRDS("data/new_orleans/review_normalization_summary.rds")
+knitr::kable(normalization$retention, digits = 2,
+             caption = "Eligibility based on at least five distinct selected restaurants per user")
+```
+
+The distinct-restaurant rule retains **956 users and 9,487 reviews**, covering **250 of 252 restaurants**. Ninety-eight users previously qualified through review counts but reviewed fewer than five distinct selected business IDs. The underlying 67,127-review source table is retained.
+
+Creole Carre' and Sweet Things and Grill have no qualifying reviews. Their primary scores remain `NA`. Restaurants with one to four qualifying reviews remain scored because eligibility applies to their reviewers. No additional restaurant minimum is imposed.
+
+### Review joins and verification
+
+The all-reviewer, all-normalized, and eligible-normalized tables join to restaurant details by `business_id`. Each review retains its original ID, stars, timestamp and user ID. The joined eligible file is `data/new_orleans/eligible_reviews_with_restaurants.rds`; `normalized_mean_score` contains the score used in the primary analysis.
+
+```{r}
+#| label: normalization-and-join-checks
+
+join_checks <- readRDS("data/new_orleans/review_restaurant_join_checks.rds")
+knitr::kable(join_checks, caption = "Review conservation and restaurant-join checks")
+knitr::kable(normalization$checks, digits = 12,
+             caption = "Eligibility, preserved review values and reviewer-centering checks")
+```
+
+
+```{r}
+#| label: inspect-normalized-reviews
+#| eval: false
+
+eligible_reviews <- readRDS("data/new_orleans/eligible_reviews_with_restaurants.rds")
+View(eligible_reviews)
+View(normalization$eligible_reviewers)
+View(normalization$restaurant_coverage)
+```
+
+## Step 8: Rank restaurants using Bayesian normalized ratings
+
+**The primary method is now `eligible_normalized`: qualifying users' stars minus their own mean stars, followed by Bayesian shrinkage.** All-reviewer raw stars and qualifying-user raw stars remain comparison methods.
+
+For restaurant i, let n be its number of qualifying review records and R its mean normalized review. The score is:
+
+```text
+B = (n * R + m * C) / (n + m)
+```
+
+Use **C = 0** on the normalized scale. Each complete user's mean-centered reviews average to zero, so zero represents their usual scoring level. Positive scores indicate better-than-usual reviews; negative scores indicate worse-than-usual reviews. Shrinkage pulls weakly supported means toward zero.
+
+Keep the previously chosen **unrounded m = 67,127 / 252 = 266.376984126984…**. It is the mean all-reviewer restaurant review count and is held constant across methods. The new eligibility rule changes the contributing reviews, not this existing prior-strength choice. It is not a restaurant eligibility cutoff. The raw-star comparisons use their own review-population mean for C.
+
+```{r}
+#| label: bayesian-parameters
+
+bayesian_restaurant_analysis <- readRDS("data/new_orleans/bayesian_restaurant_analysis.rds")
+restaurant_bayesian_comparison <- readRDS("data/new_orleans/restaurant_bayesian_comparison.rds")
+knitr::kable(bayesian_restaurant_analysis$parameters, digits = 9,
+             caption = "Score units, review populations and Bayesian parameters")
+```
+
+### Primary top 10
+
+Rank the unrounded normalized Bayesian scores descending. Exact ties share the minimum rank. Display tied rows by qualifying review count descending and then business ID; include all exact ties at rank 10. No restaurant review-count minimum is imposed.
+
+```{r}
+#| label: primary-bayesian-top10
+
+primary_top10 <- bayesian_restaurant_analysis$top10
+knitr::kable(primary_top10 |>
+  select(score_rank_eligible_normalized, business_name, business_id,
+         eligible_reviews, mean_normalized_eligible, bayesian_score_eligible_normalized),
+  col.names = c("Primary rank", "Restaurant", "Business ID", "Eligible reviews",
+                "Mean normalized review", "Bayesian normalized score"),
+  digits = 6, caption = "Primary ranking: qualifying reviewers and normalized ratings")
+```
+
+The leading restaurant is **`r primary_top10$business_name[1]`**, with normalized Bayesian score **`r sprintf('%.6f', primary_top10$bayesian_score_eligible_normalized[1])`** from **`r primary_top10$eligible_reviews[1]` qualifying reviews**. This score is a reviewer-centered deviation, not a star rating. The historical data include open and closed listings and do not establish current availability.
+
+![Primary top 10: normalized review means and Bayesian scores, with a zero prior center.](figures/bayesian_top10_restaurants.png)
+
+### Compare with the raw-star views
+
+Step 11 contains complete normalized, qualifying-user raw-star and all-reviewer raw-star lists. Comparing the two qualifying-user methods holds the 9,487 reviews and m fixed while centering reviews and their prior. Comparing all reviewers with qualifying reviewers also changes the review population. Raw stars and centered deviations have different units, so their numeric scores should not be subtracted or interpreted on the same scale.
+
+![Qualifying-user raw-star Bayesian ratings compared with the primary normalized Bayesian scores.](figures/restaurant_reviewer_comparison.png)
+
+### Prior-strength sensitivity
+
+```{r}
+#| label: primary-bayesian-sensitivity
+
+primary_sensitivity <- bayesian_restaurant_analysis$sensitivity_summary |>
+  filter(method == "eligible_normalized") |>
+  arrange(prior_strength)
+knitr::kable(primary_sensitivity |>
+  select(prior_strength, leader, leader_score, top10_shared_with_baseline),
+  col.names = c("Prior strength m", "Leading restaurant", "Bayesian normalized score",
+                "Top 10 shared with chosen m"), digits = 6,
+  caption = "Primary normalized ranking with half, chosen and double prior strength")
+```
+
+These checks hold eligibility, normalized reviews and C fixed. They show how strongly the selected m affects the ranking; they do not establish a uniquely correct m. Close scores are not evidence of a decisive quality difference. No posterior uncertainty intervals or significance tests have been calculated. Mean centering also cannot separate scoring habits from differences in restaurants reviewers choose to visit.
+
+```{r}
+#| label: bayesian-analysis-checks
+
+knitr::kable(bayesian_restaurant_analysis$checks,
+             caption = "Restaurant counts, coverage, score bounds and shrinkage checks")
+```
+
+
+```{r}
+#| label: inspect-bayesian-analysis
+#| eval: false
+
+View(bayesian_restaurant_analysis$top10)
+View(restaurant_bayesian_comparison)
+View(bayesian_restaurant_analysis$sensitivity_scores)
+```
+
+## Step 9: Official polygon maps and a simple NSA–ward comparison
+
+The listing counts and historical all-reviewer activity below remain descriptive context. Primary restaurant and area ratings in Steps 8 and 10 use only qualifying users and normalized reviews.
+
+This comparison asks where the selected European/Mediterranean restaurants are concentrated and how their review presence varies across the available years. It keeps the interpretation tentative: a larger restaurant count can suggest a stronger recorded food-scene presence. A ward and an NSA cover different places, so a difference between their counts is a spatial difference. Changes over time are examined separately using dated reviews.
+
+The maps use the official **City of New Orleans Neighborhood Statistical Area and ward polygons**, clipped to our accepted New Orleans city outline. Restaurant coordinates determine the assignment. The polygon sources are the City's [NSA layer](https://maps.nola.gov/server/rest/services/Reference/Reference_Layers/MapServer/0) and [ward layer](https://maps.nola.gov/server/rest/services/Administrative/Administrative_Layers/MapServer/3). The selected cohort remains 252 restaurants; the Bayesian ratings and mean-based prior strength from Step 8 are preserved.
+
+### Comparison table requested in the instructions
+
+```{r}
+#| label: load-geographic-pattern-comparison
+
+patterns <- readRDS("data/new_orleans/geographic_pattern_comparison.rds")
+area_directory <- readRDS("data/new_orleans/geographic_area_directory.rds")
+knitr::kable(
+  patterns$comparison,
+  col.names = c("Geographic system", "Number of areas", "Restaurants assigned",
+                "Unmatched restaurants", "Smallest area count", "Largest area count"),
+  caption = "All five systems named in the instructions; area counts refer to occupied areas"
+)
+```
+
+Every system assigns all 252 restaurants once. The NSA comparison has 39 occupied areas and the ward comparison has 17. Their minimum counts are one and five respectively. The full directory below also retains zero-count areas, with all 731 IDs across the prepared city-overlapping layers. Tracts and block groups use Census GEOIDs; the other source fields are `ZCTA5CE10` for ZCTAs, `NEIGH_ID` for NSAs, and `WARD` for wards. Each ID is stored with its geographic system and source field to keep its meaning clear.
+
+```{r}
+#| label: all-area-id-coverage
+
+id_coverage <- area_directory |>
+  group_by(geographic_system) |>
+  summarise(available_area_ids = n(),
+            areas_with_restaurants = sum(restaurants > 0L),
+            zero_count_areas = sum(restaurants == 0L), .groups = "drop")
+knitr::kable(id_coverage, caption = "All available area IDs, including zero-count areas")
+
+focus_top5 <- patterns$focus_counts |>
+  filter(restaurants > 0L) |>
+  group_by(geographic_system) |>
+  arrange(desc(restaurants), area_id, .by_group = TRUE) |>
+  slice_head(n = 5) |>
+  ungroup()
+knitr::kable(
+  focus_top5 |> select(geographic_system, area_id, area_name, restaurants),
+  col.names = c("System", "Official area ID", "Area", "Selected restaurants"),
+  caption = "Five largest restaurant counts in each focused geographic system"
+)
+```
+
+For example, the French Quarter NSA contains 50 selected restaurants and the Central Business District NSA contains 46. Ward 3 contains 46 and Ward 4 contains 39. These figures describe restaurant distribution within each definition of an area. They provide a starting point for discussing cultural patterns, without establishing residents' ancestry, ownership demographics, or a population shift.
+
+### Maps using official City polygons
+
+![Full city overview using the official NSA and ward polygons. Points mark the selected restaurants; polygon colors show counts.](figures/nsa_ward_restaurant_counts_map.png)
+
+![A closer view of the restaurant footprint using the same official polygons and counts. Labels show official City area IDs.](figures/nsa_ward_restaurant_counts_detail.png)
+
+Both maps use the same color scale. The detail map changes the viewport only. Zero-count polygons remain in the full overview and directory. A zero means no restaurant from our filtered Yelp cohort was assigned there; it does not establish that the area has no restaurants or no European/Mediterranean residents.
+
+### Review presence across all available years
+
+All available years, **2005–2022**, are included. The first observed review in this cohort is April 11, 2005, and the last is January 19, 2022. The final year is therefore partial, and early years have few records. The table and chart count restaurants with at least one review in each year. Every year uses the business snapshot's coordinates and cuisine labels and the same City polygons.
+
+```{r}
+#| label: all-review-year-coverage
+
+knitr::kable(
+  patterns$year_coverage,
+  col.names = c("Year", "Reviews", "Restaurants reviewed", "First observed review",
+                "Last observed review", "Partial final year"),
+  caption = "Complete available review coverage; no available year is excluded"
+)
+```
+
+![Annual restaurant review presence in the three largest count areas of each system. All areas are retained in the saved annual table.](figures/nsa_ward_review_activity_by_year.png)
+
+An increase here means more restaurants from the selected snapshot cohort appear in that year's review records. Changes may reflect the restaurant scene, Yelp participation, or review coverage. First and last reviews do not establish opening and closure dates, and snapshot addresses cannot reconstruct relocations. The chart therefore supports tentative discussion of restaurant patterns rather than a direct demographic conclusion. The 2022 drop should be read in light of its January cutoff.
+
+The complete annual table contains all 72 NSA IDs and 17 wards in every available year, including zeros: **1,602 area-year rows**. Each review and restaurant is counted once within each system. Totals across NSA and ward views should be interpreted as two views of the same cohort.
+
+### All geographic area IDs and restaurant counts
+
+The following expandable tables include every ID available in the prepared layers, including empty areas and small intersections with the accepted city outline. The source field and URL are also retained in `geographic_area_directory.rds`.
+
+<details>
+<summary>ZCTAs — all 18 available area IDs</summary>
+
+```{r}
+#| label: all-zcta-area-ids
+knitr::kable(
+  area_directory |> filter(geographic_system == "ZCTAs") |>
+    select(area_id, area_name, restaurants),
+  col.names = c("ZCTA5CE10", "Area name", "Selected restaurants")
+)
+```
+
+</details>
+
+<details>
+<summary>Census tracts — all 184 available GEOIDs</summary>
+
+```{r}
+#| label: all-tract-area-ids
+knitr::kable(
+  area_directory |> filter(geographic_system == "Census tracts") |>
+    select(area_id, area_name, restaurants),
+  col.names = c("GEOID", "Area name", "Selected restaurants")
+)
+```
+
+</details>
+
+<details>
+<summary>Census block groups — all 440 available GEOIDs</summary>
+
+```{r}
+#| label: all-block-group-area-ids
+knitr::kable(
+  area_directory |> filter(geographic_system == "Census block groups") |>
+    select(area_id, area_name, restaurants),
+  col.names = c("GEOID", "Area name", "Selected restaurants")
+)
+```
+
+</details>
+
+<details>
+<summary>Neighborhood Statistical Areas — all 72 City IDs</summary>
+
+```{r}
+#| label: all-nsa-area-ids
+knitr::kable(
+  area_directory |> filter(geographic_system == "Neighborhood Statistical Areas") |>
+    arrange(desc(restaurants), area_id) |>
+    select(area_id, area_name, restaurants),
+  col.names = c("NEIGH_ID", "Area name", "Selected restaurants")
+)
+```
+
+</details>
+
+<details>
+<summary>Wards — all 17 City ward numbers</summary>
+
+```{r}
+#| label: all-ward-area-ids
+knitr::kable(
+  area_directory |> filter(geographic_system == "Wards") |>
+    arrange(as.integer(area_id)) |>
+    select(area_id, area_name, restaurants),
+  col.names = c("WARD", "Area name", "Selected restaurants")
+)
+```
+
+</details>
+
+### Verify and inspect in RStudio
+
+```{r}
+#| label: geographic-pattern-checks
+knitr::kable(
+  patterns$checks |>
+    select(geographic_system, restaurants_assigned, unmatched_restaurants,
+           multiple_polygon_matches, count_total_preserved,
+           annual_review_totals_preserved),
+  caption = "Coverage and count-conservation checks for the two focused systems"
+)
+```
+
+```{r}
+#| label: inspect-geographic-patterns
+#| eval: false
+
+patterns <- readRDS("data/new_orleans/geographic_pattern_comparison.rds")
+area_directory <- readRDS("data/new_orleans/geographic_area_directory.rds")
+View(patterns$comparison)
+View(area_directory)
+View(subset(area_directory, geographic_system == "Neighborhood Statistical Areas"))
+View(subset(area_directory, geographic_system == "Wards"))
+View(patterns$annual_area_activity)
+View(patterns$checks)
+```
+
+## Step 10: Check business IDs and average normalized Bayesian scores by NSA and ward
+
+The primary area score is now the **mean normalized Bayesian score of its scored restaurants**, with equal weight per distinct business ID. Official City polygons and assignments are unchanged. The 252 listings remain on the coverage maps; 250 contribute primary scores.
+
+```{r}
+#| label: area-business-id-audit
+
+area_analysis <- readRDS("data/new_orleans/nsa_ward_bayesian_analysis.rds")
+area_ratings <- readRDS("data/new_orleans/nsa_ward_bayesian_ratings.rds")
+knitr::kable(area_analysis$listing_id_audit,
+             caption = "Flagged listing pairs have distinct business IDs and no shared review IDs")
+```
+
+Different IDs establish separate Yelp records, not necessarily different physical venues. As previously chosen, the counting unit remains `business_id`; flagged listings are not merged.
+
+```text
+Area score = sum of nonmissing restaurant normalized Bayesian scores
+             / number of restaurants with such scores
+```
+
+Review counts already affect each restaurant's Bayesian score. The area calculation adds no review-count weighting or additional shrinkage. Restaurants without qualifying reviews do not enter its rating denominator. Retain all 72 NSA IDs and all 17 ward IDs; an area with no scored restaurants has `NA`, not zero. Report total listings and scored listings separately, including sparse areas.
+
+```{r}
+#| label: leading-nsa-ward-bayesian-means
+
+area_leaders <- area_ratings |>
+  filter(primary_area_rank == 1L) |>
+  arrange(geographic_system, area_id)
+knitr::kable(area_leaders |>
+  select(geographic_system, area_id, area_name, restaurants,
+         rated_restaurants_eligible, mean_bayesian_normalized),
+  col.names = c("System", "Area ID", "Area", "All business IDs", "Scored business IDs",
+                "Mean normalized Bayesian score"), digits = 6,
+  caption = "Leading primary area scores and their contributing counts")
+```
+
+An area's restaurant count describes availability; its mean score describes the scored restaurants' average performance relative to their reviewers' usual ratings. A mean supported by one restaurant is a much narrower result than one supported by many. Restaurant patterns alone do not establish a change in residents' demographics.
+
+![Primary mean normalized Bayesian restaurant scores using official NSA and ward polygons. Grey areas have no eligible scores.](figures/nsa_ward_mean_bayesian_ratings.png)
+
+### Every ward
+
+```{r}
+#| label: every-ward-bayesian-mean
+
+knitr::kable(area_ratings |>
+  filter(geographic_system == "Wards") |>
+  arrange(as.integer(area_id)) |>
+  select(area_id, area_name, restaurants, rated_restaurants_eligible,
+         eligible_reviews, primary_area_rank, mean_bayesian_normalized),
+  col.names = c("WARD", "Area", "All business IDs", "Scored business IDs",
+                "Eligible reviews", "Primary rank", "Mean normalized Bayesian score"),
+  digits = 6, caption = "All 17 wards; equal weight per scored business ID")
+```
+
+<details>
+<summary>Every NSA — all 72 IDs, including unscored areas</summary>
+
+```{r}
+#| label: every-nsa-bayesian-mean
+
+knitr::kable(area_ratings |>
+  filter(geographic_system == "Neighborhood Statistical Areas") |>
+  arrange(primary_area_rank, area_id) |>
+  select(area_id, area_name, restaurants, rated_restaurants_eligible,
+         eligible_reviews, primary_area_rank, mean_bayesian_normalized),
+  col.names = c("NEIGH_ID", "Area", "All business IDs", "Scored business IDs",
+                "Eligible reviews", "Primary rank", "Mean normalized Bayesian score"),
+  digits = 6, caption = "All 72 NSAs, ordered by the primary normalized area score")
+```
+
+</details>
+
+<details>
+<summary>Raw-star area comparisons</summary>
+
+These remain comparison views. Their scores use star units; primary scores use reviewer-centered deviations.
+
+```{r}
+#| label: all-nsa-ward-comparison-means
+
+knitr::kable(area_ratings |>
+  filter(restaurants > 0L) |>
+  select(geographic_system, area_id, restaurants, rated_restaurants_eligible,
+         mean_bayesian_stars, mean_bayesian_stars_eligible, mean_bayesian_normalized),
+  col.names = c("System", "ID", "All business IDs", "Scored business IDs",
+                "All-reviewer Bayesian stars", "Eligible Bayesian stars",
+                "Primary normalized score"), digits = 6,
+  caption = "Primary normalized area means alongside both raw-star comparisons")
+```
+
+</details>
+
+### Verification and RStudio inspection
+
+Every business ID contributes once within each system. The checks retain all 252 assignments and all 67,127 source reviews as context, preserve the 9,487 eligible reviews, and allow precisely the two restaurants without eligible reviews to lack primary scores. Independent verification rebuilds restaurant scores and averages them using each area's nonmissing scored businesses.
+
+```{r}
+#| label: nsa-ward-bayesian-checks
+
+knitr::kable(area_analysis$checks,
+             caption = "Assignment, primary-score coverage, denominators and review conservation")
+```
+
+
+```{r}
+#| label: inspect-nsa-ward-bayesian-means
+#| eval: false
+
+View(area_ratings)
+View(subset(area_ratings, geographic_system == "Wards"))
+View(subset(area_ratings, geographic_system == "Neighborhood Statistical Areas"))
+View(area_analysis$contributions)
+```
+
+## Step 11: Primary normalized ranking and raw-star comparison lists
+
+The primary restaurant list uses Bayesian ratings of **`stars - reviewer_mean`**, from users who reviewed **at least five distinct selected restaurants**. Both raw-star lists remain available for comparison. No minimum number of reviews at an individual restaurant is imposed.
+
+```{r}
+#| label: load-reviewer-threshold-comparison
+
+reviewer_compare <- readRDS("data/new_orleans/reviewer_threshold_restaurant_analysis.rds")
+reviewer_rankings <- readRDS("data/new_orleans/reviewer_threshold_restaurant_comparison.rds")
+knitr::kable(reviewer_compare$summary,
+  col.names = c("Review population", "Users", "Reviews", "Restaurants with scores"),
+  caption = "Primary qualified-reviewer population and all-reviewer comparison")
+```
+
+Both complete tables retain all 252 business IDs. The 250 restaurants with eligible reviews have primary ratings; Creole Carre' and Sweet Things and Grill remain unranked in the eligible methods. Ranking uses full precision and exact ties share the minimum rank.
+
+### Complete primary normalized ranking
+
+```{r}
+#| label: complete-primary-normalized-rankings
+
+knitr::kable(reviewer_compare$ranked_primary_normalized |>
+  select(primary_rank, business_name, business_id, eligible_reviews,
+         mean_normalized_eligible, primary_score, rank_eligible_reviewers, rank_all_reviewers),
+  col.names = c("Primary rank", "Restaurant", "Business ID", "Eligible reviews",
+                "Mean normalized review", "Bayesian normalized score",
+                "Eligible raw rank", "All raw rank"), digits = 6,
+  caption = "All restaurants, best to worst by primary normalized Bayesian score")
+```
+
+<details>
+<summary>Qualifying-user raw-star comparison — best to worst</summary>
+
+This comparison uses the same 9,487 reviews as the primary analysis, without subtracting users' means.
+
+```{r}
+#| label: complete-eligible-raw-rankings
+
+knitr::kable(reviewer_compare$ranked_eligible_reviewers |>
+  select(rank_eligible_reviewers, business_name, business_id, eligible_reviews,
+         bayesian_eligible_reviewers, primary_rank, primary_score),
+  col.names = c("Eligible raw rank", "Restaurant", "Business ID", "Eligible reviews",
+                "Bayesian raw stars", "Primary rank", "Bayesian normalized score"),
+  digits = 6, caption = "Qualifying-user raw stars and the primary normalized comparison")
+```
+
+</details>
+
+<details>
+<summary>All-reviewer raw-star comparison — best to worst</summary>
+
+```{r}
+#| label: complete-all-raw-rankings
+
+knitr::kable(reviewer_compare$ranked_all_reviewers |>
+  select(rank_all_reviewers, business_name, business_id, all_reviews,
+         bayesian_all_reviewers, primary_rank, primary_score),
+  col.names = c("All raw rank", "Restaurant", "Business ID", "All reviews",
+                "Bayesian raw stars", "Primary rank", "Bayesian normalized score"),
+  digits = 6, caption = "All-reviewer raw stars retained as historical comparison")
+```
+
+</details>
+
+The primary top 10 shares **`r reviewer_compare$top10_shared_eligible_raw_vs_normalized` restaurants** with the qualifying-user raw-star top 10, and **`r reviewer_compare$top10_shared_all_vs_normalized` restaurants** with the all-reviewer raw-star top 10. These differences describe scoring methods and reviewer selection, not changes in quality over time.
+
+![Rank changes from qualifying-user raw stars to the primary normalized Bayesian scores; both use the same eligible reviews.](figures/reviewer_threshold_restaurant_comparison.png)
+
+Positive `rank_change_normalization` indicates an improved rank after centering the same eligible reviews. Raw star values and normalized deviations use different units. Only ranks are directly compared in this plot; no raw-star-minus-normalized-score difference is calculated.
+
+### View the results in RStudio
+
+```{r}
+#| label: inspect-primary-and-comparison-rankings
+#| eval: false
+
+results <- readRDS("data/new_orleans/reviewer_threshold_restaurant_analysis.rds")
+View(results$ranked_primary_normalized)  # Main ranking going forward
+View(results$comparison)                # All score/rank columns, ordered by primary rank
+View(results$ranked_eligible_reviewers)  # Raw stars: qualifying users, comparison only
+View(results$ranked_all_reviewers)      # Raw stars: all reviewers, comparison only
+```
+
+## Step 12: Map the normalized Bayesian top 10 on official NSA and ward polygons
+
+These maps use the same ten restaurants and unrounded normalized Bayesian ranks shown in Step 8. The primary score uses reviews from users who reviewed at least five distinct selected restaurants, with reviewer-mean centering, C = 0 and the existing mean-based m. No rating or restaurant-selection rule changes in this mapping step.
+
+The polygons are the project's cached official City of New Orleans GIS [Neighborhood Statistical Areas layer](https://maps.nola.gov/server/rest/services/Reference/Reference_Layers/MapServer/0) and [ward layer](https://maps.nola.gov/server/rest/services/Administrative/Administrative_Layers/MapServer/3), clipped to the accepted New Orleans study boundary. All 72 NSA IDs and 17 ward IDs remain in the map data.
+
+The main view is zoomed to keep all ten names readable; the inset shows the full city and the main view's extent. Light blue marks areas containing a top-10 restaurant. Numbered red points stay at their original coordinates. Only text labels are offset, with lines connecting them to their points. The scale bar uses the projected metre coordinates.
+
+### Official Neighborhood Statistical Areas
+
+![Top ten restaurants labeled by normalized Bayesian rank and name on official City NSA polygons, with a full-city inset.](figures/top10_restaurants_nsa_map.png)
+
+[Open the full-resolution NSA image](figures/top10_restaurants_nsa_map.png) or [printable PDF](figures/top10_restaurants_nsa_map.pdf).
+
+### Official wards
+
+![Top ten restaurants labeled by normalized Bayesian rank and name on official City ward polygons, with a full-city inset.](figures/top10_restaurants_ward_map.png)
+
+[Open the full-resolution ward image](figures/top10_restaurants_ward_map.png) or [printable PDF](figures/top10_restaurants_ward_map.pdf).
+
+### Verify restaurant locations and assignments
+
+```{r}
+#| label: top10-map-locations
+
+top10_locations <- readRDS("data/new_orleans/top10_restaurant_locations.rds")
+top10_maps <- readRDS("data/new_orleans/top10_restaurant_maps.rds")
+knitr::kable(top10_locations |>
+  select(primary_rank, business_name, primary_score, nsa_id, nsa_name, ward_id, address),
+  col.names = c("Rank", "Restaurant", "Normalized Bayesian score", "NEIGH_ID", "NSA", "WARD", "Address"),
+  digits = 6, caption = "The ten mapped restaurants and their official area assignments")
+```
+
+Each restaurant is spatially matched to exactly one NSA and one ward, and both results agree with the previously verified assignments. The location table retains the original business ID, coordinates, address, qualifying review count, primary score, and both area IDs/names. The map data also retain polygons, display-label positions, sources and validation checks.
+
+```{r}
+#| label: top10-map-assignment-checks
+
+knitr::kable(top10_maps$checks,
+  col.names = c("System", "Areas", "Restaurants mapped", "Unique IDs", "Unmatched",
+                "Multiple matches", "Assignments agree", "Total in polygons"),
+  caption = "Ten unique restaurants in each system, with no unmatched or multiple assignments")
+```
+
+### Regenerate or inspect the maps in RStudio
+
+```{r}
+#| label: inspect-or-regenerate-top10-maps
+#| eval: false
+
+# From this RStudio project, regenerate only the top-10 map outputs.
+source("R/map_top10.R")
+View(top10_map_locations)
+print(top10_nsa_map)
+print(top10_ward_map)
+
+# Inspect the saved data without regenerating anything.
+top10_maps <- readRDS("data/new_orleans/top10_restaurant_maps.rds")
+View(top10_maps$locations)
+View(top10_maps$checks)
+```
+
+## Remaining assignment requirements
+
+The labeled top-10 NSA and ward maps are completed in Step 12. The implemented scoring choice is reviewer-normalized Bayesian ratings from users with at least five distinct selected restaurants reviewed. The primary group contains 956 reviewers, 9,487 reviews and 250 scored restaurants. All 252 restaurant IDs and the 67,127-review source population remain available for coverage and raw-star comparisons.
+
+- Review and explain the normalized top 10, the raw-star comparison lists, coverage losses and prior-strength sensitivity.
+- Complete the final geographic justification using the five-system comparison and official NSA/ward maps. Use equal-restaurant mean normalized Bayesian scores for the area rating and report scored-business counts.
+- Keep cultural and demographic interpretations tentative; the restaurant data do not measure residents' ancestry or migration.
+- Document the specific AI prompts and follow-up examples required for submission.

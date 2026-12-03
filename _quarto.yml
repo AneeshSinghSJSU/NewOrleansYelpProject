@@ -1,0 +1,6 @@
+project:
+  title: "yelp-new-orleans-project"
+  render:
+    - yelp_new_orleans_project.qmd
+
+editor: visual
